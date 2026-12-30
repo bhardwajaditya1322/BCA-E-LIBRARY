@@ -15,8 +15,7 @@ st.set_page_config(
 
 st.markdown("""
     <style> 
-        #MainMenu {visibility: hidden;}
-    header {visibility: hidden;}
+     #header {visibility: hidden;}
     footer {visibility: hidden;}
     [data-testid="stToolbar"] {display: none !important;}
     .viewerBadge_container__1QSob {display: none !important;}
