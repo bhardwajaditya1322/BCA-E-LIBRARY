@@ -20,8 +20,7 @@ st.markdown("""
     footer {visibility: hidden;}
     [data-testid="stToolbar"] {display: none !important;}
     .viewerBadge_container__1QSob {display: none !important;}
-
-  .library-banner {
+     .library-banner {
         background: linear-gradient(135deg, #3e2723 0%, #5d4037 50%, #795548 100%);
         border: 2px solid #d4af37;
         padding: 1.8rem 2.2rem;
