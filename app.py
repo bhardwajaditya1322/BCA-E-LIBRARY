@@ -488,7 +488,7 @@ with st.sidebar:
 
     if is_authenticated:
         st.success(f"👤 Logged in: **{st.session_state.logged_in_user}** ({st.session_state.logged_in_sem})")
-               if st.button("🚪 Logout", use_container_width=True):
+        if st.button("🚪 Logout", use_container_width=True):
             st.session_state.logged_in_user = None
             st.query_params.clear()
             st.rerun()
