@@ -469,9 +469,9 @@ CURATED_EBOOKS = [
 ]
 
 if "logged_in_user" not in st.session_state:
-    st.session_state.logged_in_user = None
+    st.session_state.logged_in_user = st.query_params.get("user", None)
 if "logged_in_sem" not in st.session_state:
-    st.session_state.logged_in_sem = "5th Sem"
+    st.session_state.logged_in_sem = st.query_params.get("sem", "5th Sem")
 if "nav_menu" not in st.session_state:
     st.session_state.nav_menu = "🏠 Reading Hall & Notes"
 if "active_resume" not in st.session_state:
@@ -488,9 +488,11 @@ with st.sidebar:
 
     if is_authenticated:
         st.success(f"👤 Logged in: **{st.session_state.logged_in_user}** ({st.session_state.logged_in_sem})")
-        if st.button("🚪 Logout", use_container_width=True):
+               if st.button("🚪 Logout", use_container_width=True):
             st.session_state.logged_in_user = None
+            st.query_params.clear()
             st.rerun()
+
     else:
         st.warning("🔒 **Guest Mode** (Login to unlock PDFs & E-Books)")
 
@@ -698,8 +700,11 @@ elif menu == "🔐 Student Login / Register":
                 if user_data:
                     st.session_state.logged_in_user = user_data[0]
                     st.session_state.logged_in_sem = user_data[1]
+                    st.query_params["user"] = user_data[0]
+                    st.query_params["sem"] = user_data[1]
                     st.success(f"🎉 Welcome back, {user_data[0]}!")
                     st.rerun()
+
                 else:
                     st.error("❌ Invalid username or password.")
     with tab2:
