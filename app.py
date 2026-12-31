@@ -173,11 +173,20 @@ def delete_request(req_id):
     conn.commit()
     conn.close()
 
+import fitz
+
 def display_pdf_inline(file_path, start_page=1):
-    with open(file_path, "rb") as f:
-        base64_pdf = base64.b64encode(f.read()).decode("utf-8")
-    pdf_display = f'<iframe src="data:application/pdf;base64,{base64_pdf}#page={start_page}" width="100%" height="550" type="application/pdf"></iframe>'
-    st.markdown(pdf_display, unsafe_allow_html=True)
+    try:
+        doc = fitz.open(file_path)
+        total_pages = len(doc)
+        safe_page = max(1, min(int(start_page), total_pages))
+        st.caption(f"📄 Showing Page **{safe_page}** of **{total_pages}**")
+        page = doc.load_page(safe_page - 1)
+        pix = page.get_pixmap(dpi=150)
+        st.image(pix.tobytes("png"), use_container_width=True)
+        doc.close()
+    except Exception as e:
+        st.error(f"Could not render PDF preview: {e}")
 
 init_db()
 DM_BOOK_TEXT = (
