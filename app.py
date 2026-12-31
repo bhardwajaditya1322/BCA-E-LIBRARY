@@ -14,12 +14,13 @@ st.set_page_config(
 )
 
 st.markdown("""
-    <style> 
-     #header {visibility: hidden;}
+    <style>
+    #MainMenu {visibility: hidden;}
     footer {visibility: hidden;}
     [data-testid="stToolbar"] {display: none !important;}
     .viewerBadge_container__1QSob {display: none !important;}
-     .library-banner {
+
+    .library-banner {
         background: linear-gradient(135deg, #3e2723 0%, #5d4037 50%, #795548 100%);
         border: 2px solid #d4af37;
         padding: 1.8rem 2.2rem;
@@ -192,6 +193,7 @@ def get_reading_progress(user_key):
     row = c.fetchone()
     conn.close()
     return row
+
 def add_resource(title, subject, semester, doc_type, uploaded_by, file_path):
     conn = sqlite3.connect("elibrary.db")
     c = conn.cursor()
@@ -257,91 +259,158 @@ def delete_request(req_id):
 def display_pdf_inline(file_path, start_page=1):
     with open(file_path, "rb") as f:
         base64_pdf = base64.b64encode(f.read()).decode("utf-8")
-    pdf_display = f'<iframe src="data:application/pdf;base64,{base64_pdf}#page={start_page}" width="100%" height="520" type="application/pdf"></iframe>'
+    pdf_display = f'<iframe src="data:application/pdf;base64,{base64_pdf}#page={start_page}" width="100%" height="550" type="application/pdf"></iframe>'
     st.markdown(pdf_display, unsafe_allow_html=True)
 
 init_db()
-
 CURATED_EBOOKS = [
     {
-        "title": "Foundations of Data Science & Data Mining",
-        "author": "A. Blum, J. Hopcroft & R. Kannan",
+        "title": "Data Mining & Data Warehousing — Complete Course Book",
+        "author": "BCA 5th Semester Core",
         "category": "5th Sem Subjects",
-        "pages": "414 Pages",
+        "pages": "Unit 1 to Unit 5",
         "emoji": "📊",
-        "summary": "Complete textbook on KDD, Apriori association rules, K-Means clustering, SVD, and data warehousing.",
-        "pdf_link": "https://cornell.edu",
-        "notes": "- **KDD Steps:** Cleaning → Integration → Selection → Transformation → Mining → Evaluation.\n- **Apriori:** Uses Support & Confidence thresholds to find frequent itemsets."
+        "summary": "Complete chapter-wise textbook covering Data Warehouse Architecture, OLAP, KDD, Apriori Algorithm, Decision Trees & Clustering.",
+        "chapters": """
+### Chapter 1: Introduction to Data Warehousing & OLAP
+A **Data Warehouse** is a subject-oriented, integrated, time-variant, and non-volatile collection of data designed to support management decision-making.
+- **OLTP vs OLAP:** OLTP handles day-to-day operational transactions (fast inserts/updates), while OLAP (Online Analytical Processing) handles complex analytical queries over historical data.
+- **Data Cube Operations:**
+  1. **Roll-Up:** Aggregates data by climbing up a concept hierarchy (e.g., City → State → Country).
+  2. **Drill-Down:** Reverse of roll-up; navigates from less detailed data to more detailed data.
+  3. **Slice & Dice:** Selects a single dimension (Slice) or sub-cube across multiple dimensions (Dice).
+
+---
+
+### Chapter 2: Knowledge Discovery in Databases (KDD) & Preprocessing
+Data mining is the core analytical step of the **KDD process**:
+1. **Data Cleaning:** Removes noise, fills missing values, and corrects inconsistencies.
+2. **Data Integration:** Combines data from multiple heterogeneous sources (databases, flat files).
+3. **Data Selection:** Retrieves task-relevant data from the database.
+4. **Data Transformation:** Normalizes and aggregates data into forms suitable for mining (Min-Max normalization, Z-score).
+5. **Data Mining:** Applies intelligent algorithms to extract hidden patterns.
+6. **Pattern Evaluation & Knowledge Presentation:** Visualizes useful rules for end users.
+
+---
+
+### Chapter 3: Association Rule Mining (Apriori Algorithm)
+Association rule mining discovers relationships between items in large transaction databases (Market Basket Analysis).
+- **Support(A → B):** Probability that a transaction contains both A and B: `P(A ∪ B)`.
+- **Confidence(A → B):** Conditional probability that a transaction containing A also contains B: `P(B|A) = Support(A ∪ B) / Support(A)`.
+- **Apriori Principle:** Every subset of a frequent itemset must also be frequent. It uses iterative level-wise search (Join step + Prune step).
+
+---
+
+### Chapter 4: Classification & Clustering
+- **Classification (Supervised Learning):** Predicts categorical class labels using a training dataset (e.g., **Decision Trees** using Information Gain / Gini Index, **Naive Bayes Classifier** based on Bayes' Theorem).
+- **Clustering (Unsupervised Learning):** Groups similar objects together without predefined labels.
+  - **K-Means Algorithm:** Partitions data into `K` clusters by iteratively assigning points to the nearest centroid and recalculating cluster means.
+        """
     },
     {
-        "title": "Introduction to Computer Graphics",
-        "author": "David J. Eck (HWS Colleges)",
+        "title": "Computer Graphics & Multimedia — Complete Course Book",
+        "author": "BCA 5th Semester Core",
         "category": "5th Sem Subjects",
-        "pages": "460 Pages",
+        "pages": "Unit 1 to Unit 5",
         "emoji": "🎨",
-        "summary": "Covers DDA & Bresenham algorithms, 2D/3D matrix transformations, clipping, OpenGL, and ray tracing.",
-        "pdf_link": "https://hws.edu",
-        "notes": "- **DDA vs Bresenham:** Bresenham uses pure integer arithmetic, avoiding slow floating-point rounding.\n- **Cohen-Sutherland:** Uses 4-bit region codes (TBRL)."
+        "summary": "Full textbook covering Display Devices, DDA & Bresenham Line/Circle Algorithms, 2D/3D Transformations & Line Clipping.",
+        "chapters": """
+### Chapter 1: Display Systems & Scan Conversion
+Computer graphics involves creating, storing, and manipulating images using computers.
+- **Raster Scan Display:** Electron beam sweeps across the screen row by row from top to bottom. Uses a **Frame Buffer** (Refresh Buffer) to store pixel intensity values.
+- **Random Scan (Vector) Display:** Electron beam is directed only to the parts of the screen where a picture is to be drawn; ideal for line-drawing applications.
+
+---
+
+### Chapter 2: Line & Circle Drawing Algorithms
+1. **DDA (Digital Differential Analyzer) Algorithm:**
+   - Calculates `dx = x2 - x1` and `dy = y2 - y1`.
+   - `steps = max(|dx|, |dy|)`.
+   - Increments `x` and `y` by `dx/steps` and `dy/steps` at each step. Uses floating-point addition and rounding.
+2. **Bresenham's Line Algorithm:**
+   - Uses **only integer addition, subtraction, and bit-shifting**—making it much faster than DDA.
+   - Decision parameter `P_0 = 2dy - dx`. If `P_k < 0`, next pixel is `(x_k + 1, y_k)`; otherwise `(x_k + 1, y_k + 1)`.
+3. **Midpoint Circle Algorithm:**
+   - Exploits **8-way symmetry** of a circle so calculating one octant determines all 8 octants.
+
+---
+
+### Chapter 3: 2D & 3D Geometric Transformations
+Using Homogeneous Coordinates (`3x3` matrices for 2D):
+- **Translation:** Moves an object by `(tx, ty)` → `x' = x + tx, y' = y + ty`.
+- **Scaling:** Resizes an object by `(sx, sy)` → `x' = x · sx, y' = y · sy`.
+- **Rotation:** Rotates counter-clockwise by angle `θ` → `x' = x cosθ - y sinθ`, `y' = x sinθ + y cosθ`.
+
+---
+
+### Chapter 4: Clipping Algorithms
+- **Cohen-Sutherland Line Clipping:** Divides 2D space into 9 regions using a **4-bit outcode (`TBRL` - Top, Bottom, Right, Left)**:
+  - `0000` = Completely inside window (Accept).
+  - Logical `AND != 0000` = Completely outside window (Reject).
+  - Logical `AND == 0000` = Partially inside (Calculate intersection point and clip).
+        """
     },
     {
-        "title": "Think Python: How to Think Like a Computer Scientist",
-        "author": "Allen B. Downey",
+        "title": "Python Programming & Web Applications — Complete Handbook",
+        "author": "BCA Programming Series",
         "category": "Programming",
-        "pages": "292 Pages",
+        "pages": "Unit 1 to Unit 4",
         "emoji": "🐍",
-        "summary": "Master Python functions, recursion, lists, dictionaries, tuples, file handling, and object-oriented design.",
-        "pdf_link": "https://greenteapress.com",
-        "notes": "- **Lists vs Tuples:** Lists `[]` are mutable; Tuples `()` are immutable and faster.\n- **Dictionaries:** Key-value hash tables with O(1) average lookup."
+        "summary": "Complete guide to Python syntax, data structures, functions, file handling, OOP, and SQLite database connectivity.",
+        "chapters": """
+### Chapter 1: Python Basics & Control Flow
+Python is an interpreted, high-level, dynamically typed programming language.
+- **Indentation:** Python uses whitespace indentation instead of curly braces `{}` to define code blocks.
+- **Loops:** `for item in sequence:` and `while condition:` with `break`, `continue`, and `pass` statements.
+
+---
+
+### Chapter 2: Built-in Data Structures
+1. **List (`[]`):** Ordered, mutable sequence (`nums = [10, 20, 30]`). Supports `.append()`, `.pop()`, slicing.
+2. **Tuple (`()`):** Ordered, immutable sequence (`coords = (4, 5)`). Faster and memory-safe.
+3. **Dictionary (`{}`):** Unordered key-value pairs (`student = {'name': 'Yachika', 'sem': 5}`). Uses hash tables for O(1) lookup.
+4. **Set (`set()`):** Unordered collection of unique elements; supports union (`|`) and intersection (`&`).
+
+---
+
+### Chapter 3: Functions, File Handling & SQLite
+- **Functions:** Defined using `def` keyword; supports default arguments, `*args`, `**kwargs`, and `lambda` anonymous functions.
+- **File Handling:**
+  ```python
+  with open("notes.txt", "w") as file:
+      file.write("BCA 5th Semester Notes")
+  ```
+- **SQLite Integration:** Python's built-in `sqlite3` module creates serverless relational databases (`connect()`, `cursor()`, `execute()`, `commit()`).
+        """
     },
     {
-        "title": "The C Programming Language & Systems Guide",
-        "author": "Mike Banahan & Declan Brady",
-        "category": "Programming",
-        "pages": "265 Pages",
-        "emoji": "💻",
-        "summary": "Deep dive into C pointers, memory allocation (malloc/calloc), structures, unions, and file streams.",
-        "pdf_link": "https://gbdirect.co.uk",
-        "notes": "- **Pointers:** Store memory addresses (`int *p = &a;`).\n- **Dynamic Memory:** `malloc()` allocates raw bytes; `calloc()` initializes to zero."
-    },
-    {
-        "title": "Think Java & Object-Oriented Programming",
-        "author": "Allen B. Downey & Chris Mayfield",
-        "category": "Programming",
-        "pages": "318 Pages",
-        "emoji": "☕",
-        "summary": "Covers Java classes, inheritance, polymorphism, interfaces, exception handling, and data structures.",
-        "pdf_link": "https://greenteapress.com",
-        "notes": "- **4 Pillars of OOP:** Encapsulation, Abstraction, Inheritance, Polymorphism.\n- **JVM:** Compiles bytecode into platform-independent execution."
-    },
-    {
-        "title": "Database Design & SQL Complete Textbook",
-        "author": "Adrienne Watt (BCcampus)",
+        "title": "Database Management Systems (DBMS & SQL) — Complete Guide",
+        "author": "BCA Core Systems Series",
         "category": "Database & OS",
-        "pages": "345 Pages",
+        "pages": "Unit 1 to Unit 4",
         "emoji": "🗄️",
-        "summary": "Covers ER diagrams, relational algebra, functional dependencies, 1NF–BCNF normalization, SQL joins, and transactions.",
-        "pdf_link": "https://opentextbc.ca",
-        "notes": "- **3NF Rule:** Must be in 2NF with no transitive dependency (`A -> B -> C`).\n- **ACID:** Atomicity, Consistency, Isolation, Durability."
-    },
-    {
-        "title": "Operating Systems: Three Easy Pieces",
-        "author": "Remzi & Andrea Arpaci-Dusseau",
-        "category": "Database & OS",
-        "pages": "712 Pages",
-        "emoji": "⚙️",
-        "summary": "Industry-standard OS book covering CPU scheduling, deadlocks, virtual memory, paging, and concurrency.",
-        "pdf_link": "https://wisc.edu",
-        "notes": "- **Deadlock Conditions:** Mutual Exclusion, Hold & Wait, No Preemption, Circular Wait.\n- **Scheduling:** FCFS, SJF, Round Robin."
-    },
-    {
-        "title": "Eloquent JavaScript & Modern Web Dev",
-        "author": "Marijn Haverbeke",
-        "category": "Web Development",
-        "pages": "472 Pages",
-        "emoji": "🌐",
-        "summary": "Complete guide to HTML5, CSS3, DOM manipulation, events, asynchronous JavaScript, and Node.js.",
-        "pdf_link": "https://eloquentjavascript.net",
-        "notes": "- **DOM:** Document Object Model lets JS dynamically update HTML/CSS.\n- **Async/Await:** Simplifies handling Promises and API calls."
+        "summary": "Complete guide to ER Modeling, Relational Algebra, Normalization (1NF–BCNF), SQL Queries & ACID Transactions.",
+        "chapters": """
+### Chapter 1: Database Architecture & ER Model
+- **Three-Schema Architecture:** External Level (User Views), Conceptual Level (Logical Structure), and Internal Level (Physical Storage) ensure **Data Independence**.
+- **ER Diagrams:** Entities (Rectangles), Attributes (Ovals), Relationships (Diamonds), Primary Keys (Underlined).
+
+---
+
+### Chapter 2: Normalization
+Normalization eliminates data redundancy and insertion/update/deletion anomalies:
+- **1NF (First Normal Form):** Every attribute contains atomic (indivisible) values; no multi-valued attributes.
+- **2NF (Second Normal Form):** Must be in 1NF and every non-prime attribute is fully functionally dependent on the entire primary key (no partial dependency).
+- **3NF (Third Normal Form):** Must be in 2NF and has no transitive dependency (`A -> B` and `B -> C`).
+- **BCNF:** For every functional dependency `X -> Y`, `X` must be a superkey.
+
+---
+
+### Chapter 3: SQL Commands & Transactions
+- **DDL:** `CREATE`, `ALTER`, `DROP`, `TRUNCATE`
+- **DML:** `SELECT`, `INSERT`, `UPDATE`, `DELETE`
+- **ACID Properties:** **A**tomicity (all or nothing), **C**onsistency, **I**solation, **D**urability.
+        """
     }
 ]
 if "logged_in_user" not in st.session_state:
@@ -352,6 +421,8 @@ if "nav_menu" not in st.session_state:
     st.session_state.nav_menu = "🏠 Reading Hall & Notes"
 if "active_resume" not in st.session_state:
     st.session_state.active_resume = None
+if "reading_book_title" not in st.session_state:
+    st.session_state.reading_book_title = None
 
 is_authenticated = st.session_state.logged_in_user is not None
 current_reader_key = st.session_state.logged_in_user if is_authenticated else "guest_reader"
@@ -403,24 +474,26 @@ if menu != "🛠️ Librarian Admin Panel":
             p_type, p_title, p_page, p_time = saved_prog
             with st.container(border=True):
                 rc1, rc2 = st.columns([4, 1])
-                rc1.markdown(f"🔖 **Continue Reading Where You Left Off:** `{p_title}` — **Page {p_page}** *(Saved: {p_time})*")
+                rc1.markdown(f"🔖 **Continue Reading Where You Left Off:** `{p_title}` — **Page/Unit {p_page}** *(Saved: {p_time})*")
                 if rc2.button("▶️ Resume Now", key="resume_top_btn", use_container_width=True):
                     st.session_state.active_resume = (p_type, p_title, p_page)
-                    if p_type == "ebook" and menu != "📕 Free E-Books Shelf":
-                        st.session_state.nav_menu = "📕 Free E-Books Shelf"
-                        st.rerun()
+                    if p_type == "ebook":
+                        st.session_state.reading_book_title = p_title
+                        if menu != "📕 Free E-Books Shelf":
+                            st.session_state.nav_menu = "📕 Free E-Books Shelf"
+                            st.rerun()
                     elif p_type == "note" and menu != "🏠 Reading Hall & Notes":
                         st.session_state.nav_menu = "🏠 Reading Hall & Notes"
                         st.rerun()
     else:
-        st.info("🔐 **Member Access Notice:** You are browsing as a Guest. Please **Login or Register** your Student Library Card to unlock PDF reading and E-Book downloads.")
+        st.info("🔐 **Member Access Notice:** You are browsing as a Guest. Please **Login or Register** your Student Library Card to unlock PDF reading and E-Books.")
 
 if menu == "🏠 Reading Hall & Notes":
     all_docs = get_resources()
 
     m1, m2, m3, m4 = st.columns(4)
     m1.metric("📄 Library Notes", len(all_docs))
-    m2.metric("📕 Reference Books", len(CURATED_EBOOKS))
+    m2.metric("📕 Course Textbooks", len(CURATED_EBOOKS))
     m3.metric("🎯 Subjects Covered", len(set(row[2] for row in all_docs)) if all_docs else 4)
     m4.metric("📝 Pending Requests", len(get_requests()))
 
@@ -485,7 +558,7 @@ if menu == "🏠 Reading Hall & Notes":
                     if not is_authenticated:
                         st.caption("🔒 *In-App PDF Reader is locked for guests. Sign in with your Student ID to read online.*")
                     else:
-                        with st.expander(f"👁️ Read PDF Inside Library (Starts at Page {default_pg})", expanded=bool(is_resumed_item)):
+                        with st.expander(f"👁️ Read PDF Inside Library (Starts at Page {default_pg})", expanded=is_resumed_item):
                             bc1, bc2 = st.columns([2, 1])
                             pg_num = bc1.number_input("Page Number to Bookmark", min_value=1, value=default_pg, key=f"pg_note_{res_id}")
                             if bc2.button("🔖 Save My Place", key=f"save_note_{res_id}", use_container_width=True):
@@ -493,56 +566,58 @@ if menu == "🏠 Reading Hall & Notes":
                                 st.success(f"Saved at Page {pg_num}!")
                             display_pdf_inline(file_path, start_page=pg_num)
 elif menu == "📕 Free E-Books Shelf":
-    st.subheader("📚 Academic Reference Books Shelf (Members-Only Access)")
-    st.write("Registered students can open complete textbooks at their bookmarked page and review quick exam notes.")
+    st.subheader("📚 BCA Digital Reading Room (Read Full Books Inside App)")
+    st.write("Select any textbook or uploaded PDF book below to read chapter-by-chapter right here without leaving the library.")
 
-    cat_filter = st.selectbox(
-        "Filter by Subject Shelf",
-        ["All", "5th Sem Subjects", "Programming", "Database & OS", "Web Development"]
-    )
+    uploaded_ebooks = get_resources(type_filter="E-Book")
+    if uploaded_ebooks:
+        st.markdown("### 📕 Uploaded PDF E-Books")
+        for row in uploaded_ebooks:
+            res_id, title, subject, semester, doc_type, uploaded_by, file_path, upload_date = row
+            with st.container(border=True):
+                st.markdown(f"### 📘 {title} ({subject} • {semester})")
+                if not is_authenticated:
+                    st.warning("🔒 Login or Register to open this PDF E-Book.")
+                elif os.path.exists(file_path) and file_path.lower().endswith(".pdf"):
+                    with st.expander("📖 Open & Scroll Full PDF Book Inside App", expanded=False):
+                        display_pdf_inline(file_path, start_page=1)
+
+    st.markdown("### 📖 Built-In BCA Course Textbooks")
+    cat_filter = st.selectbox("Filter by Subject Shelf", ["All", "5th Sem Subjects", "Programming", "Database & OS"])
     filtered_books = [b for b in CURATED_EBOOKS if cat_filter == "All" or b["category"] == cat_filter]
 
-    for i in range(0, len(filtered_books), 2):
-        cols = st.columns(2)
-        for j in range(2):
-            if i + j < len(filtered_books):
-                book = filtered_books[i + j]
-                is_resumed_book = bool(
-                    st.session_state.active_resume
-                    and st.session_state.active_resume[0] == "ebook"
-                    and st.session_state.active_resume[1] == book["title"]
+    for idx, book in enumerate(filtered_books):
+        with st.container(border=True):
+            c1, c2 = st.columns([4, 1])
+            with c1:
+                st.markdown(f"### {book['emoji']} {book['title']}")
+                st.markdown(
+                    f"<span class='badge'>{book['category']}</span>"
+                    f"<span class='badge'>{book['pages']}</span>",
+                    unsafe_allow_html=True
                 )
-                book_pg = st.session_state.active_resume[2] if is_resumed_book else 1
+                st.write(book['summary'])
+            with c2:
+                st.write("")
+                if not is_authenticated:
+                    if st.button("🔒 Login to Read", key=f"lock_bk_{idx}", use_container_width=True):
+                        st.session_state.nav_menu = "🔐 Student Login / Register"
+                        st.rerun()
+                else:
+                    if st.button("📖 Read Book Here", key=f"open_bk_{idx}", use_container_width=True):
+                        st.session_state.reading_book_title = book["title"]
 
-                with cols[j]:
-                    with st.container(border=True):
-                        if is_resumed_book and is_authenticated:
-                            st.success(f"📍 Resumed here at Page {book_pg}")
-                        st.markdown(f"### {book['emoji']} {book['title']}")
-                        st.markdown(
-                            f"<span class='badge'>{book['category']}</span>"
-                            f"<span class='badge'>📄 {book['pages']}</span>",
-                            unsafe_allow_html=True
-                        )
-                        st.write(f"**Author:** {book['author']}")
-                        st.write(book['summary'])
-
-                        if not is_authenticated:
-                            st.warning("🔒 Locked for Guests — Register or Login to read this E-Book.")
-                            if st.button("🔑 Login / Register to Unlock", key=f"eb_lock_{i}_{j}", use_container_width=True):
-                                st.session_state.nav_menu = "🔐 Student Login / Register"
-                                st.rerun()
-                        else:
-                            b_c1, b_c2 = st.columns([1, 1])
-                            saved_pg_input = b_c1.number_input("Bookmark Page #", min_value=1, value=book_pg, key=f"eb_pg_{i}_{j}")
-                            if b_c2.button("🔖 Save Page", key=f"eb_save_{i}_{j}", use_container_width=True):
-                                save_reading_progress(current_reader_key, "ebook", book["title"], saved_pg_input)
-                                st.toast(f"Bookmarked '{book['title']}' at Page {saved_pg_input}!")
-
-                            target_url = f"{book['pdf_link']}#page={saved_pg_input}" if book["pdf_link"].endswith(".pdf") else book["pdf_link"]
-                            st.link_button(f"📕 Open Full PDF (Page {saved_pg_input})", target_url, use_container_width=True)
-                            with st.expander("📖 Quick Exam Revision Notes", expanded=bool(is_resumed_book)):
-                                st.markdown(book["notes"])
+            if is_authenticated and st.session_state.reading_book_title == book["title"]:
+                st.divider()
+                st.markdown(book["chapters"])
+                b_c1, b_c2 = st.columns([2, 1])
+                ch_num = b_c1.number_input("Chapter # to Bookmark", min_value=1, max_value=10, value=1, key=f"ch_bk_{idx}")
+                if b_c2.button("🔖 Save My Place", key=f"save_bk_{idx}", use_container_width=True):
+                    save_reading_progress(current_reader_key, "ebook", book["title"], ch_num)
+                    st.success(f"Bookmarked at Chapter {ch_num}!")
+                if st.button("📕 Close Book", key=f"close_bk_{idx}"):
+                    st.session_state.reading_book_title = None
+                    st.rerun()
 elif menu == "⬆️ Upload Notes / Papers":
     st.subheader("⬆️ Deposit Notes or Past Papers into Library")
     default_name = st.session_state.logged_in_user if st.session_state.logged_in_user else ""
